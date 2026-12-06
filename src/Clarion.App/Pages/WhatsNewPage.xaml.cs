@@ -18,6 +18,9 @@ public sealed partial class WhatsNewPage : Page
     public WhatsNewPage()
     {
         InitializeComponent();
+        // This page sits in the About tabs, so leaving About from the menu raises no OnNavigatedFrom here. Leaving the window's tree does
+        // raise Unloaded, and a download still running then is stopped too.
+        Unloaded += (_, _) => _stopDownload?.Invoke();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

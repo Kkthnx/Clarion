@@ -6,6 +6,9 @@ namespace Clarion.Core.Updates;
 /// <summary>One file attached to a release: its name, where to download it, its size, and its SHA-256 when GitHub lists one.</summary>
 public sealed record ReleaseAsset(string Name, string Url, long Size, string? Sha256);
 
+/// <summary>A setup program that was downloaded and matched its checksum, and the checksum it matched.</summary>
+public sealed record DownloadedSetup(string Path, string Sha256);
+
 /// <summary>
 /// The rules for updating from inside .Clarion. Only the setup program of this project's own release is taken, only from this project's
 /// download address, and only when its SHA-256 is known beforehand and the downloaded file matches it. Anything else falls back to
@@ -75,6 +78,20 @@ public static partial class UpdateInstall
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Checks the setup program once more and starts it while the check still holds. The file is held open so it can be read but not
+    /// written, replaced or deleted, from before it is read until after it was started, so what starts is what was checked. Throws
+    /// <see cref="UpdateCheckException"/> when the file changed since the download, and then nothing is started.
+    /// </summary>
+    public static bool StartIfUnchanged(DownloadedSetup setup, Func<bool> start)
+    {
+        using var held = new FileStream(setup.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var now = Convert.ToHexString(SHA256.HashData(held)).ToLowerInvariant();
+        if (!string.Equals(now, setup.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new UpdateCheckException("The setup program changed after it was checked, so it was not started. Download the update again.");
+        return start();
     }
 
     /// <summary>

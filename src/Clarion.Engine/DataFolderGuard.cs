@@ -9,7 +9,7 @@ namespace Clarion.Engine;
 /// allowed to create files and folders. Without this, an ordinary account could create the change journal before Clarion ever ran with
 /// administrator rights, and a later Revert would replay what that account wrote, as an administrator. It runs every time Clarion starts
 /// with administrator rights, so a folder made by someone else is corrected too, and it only tightens: nothing is deleted or moved
-/// except a folder that is really a link, which is renamed and replaced.
+/// except links: a data folder that is a link is renamed and replaced, and a link inside it is moved to the quarantine folder.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public static class DataFolderGuard
@@ -66,22 +66,36 @@ public static class DataFolderGuard
             var now = (clock ?? TimeProvider.System).GetUtcNow();
             foreach (var name in Replayed) SetAsideIfUntrusted(root, name, now, notes);
 
+            // The folders are walked by hand, so a link is seen instead of skipped. A link made before the folder was locked would stay,
+            // and the update download and the log backups would be written through it to a place another account controls.
             var seen = 0;
-            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-            foreach (var entry in root.EnumerateFileSystemInfos("*", options))
+            var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
+            var folders = new Stack<DirectoryInfo>();
+            folders.Push(root);
+            while (folders.Count > 0 && seen <= MaxEntries)
             {
-                if (++seen > MaxEntries)
+                foreach (var entry in folders.Pop().EnumerateFileSystemInfos("*", options).ToList())
                 {
-                    notes.Add($"The data folder holds more than {MaxEntries} entries, so the permissions of the rest were not checked.");
-                    break;
-                }
-                try
-                {
-                    if (ResetEntry(entry)) notes.Add($"Reset the permissions of {entry.Name}, which did not follow the folder's.");
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-                {
-                    notes.Add($"Could not reset the permissions of {entry.Name}: {ex.Message}");
+                    if (++seen > MaxEntries)
+                    {
+                        notes.Add($"The data folder holds more than {MaxEntries} entries, so the permissions of the rest were not checked.");
+                        break;
+                    }
+                    try
+                    {
+                        if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                        {
+                            // One already in quarantine was dealt with on an earlier start and is never used.
+                            if (!IsInQuarantine(root, entry)) SetAsideLink(root, entry, now, notes);
+                            continue;
+                        }
+                        if (ResetEntry(entry)) notes.Add($"Reset the permissions of {entry.Name}, which did not follow the folder's.");
+                        if (entry is DirectoryInfo inner) folders.Push(inner);
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                    {
+                        notes.Add($"Could not reset the permissions of {entry.Name}: {ex.Message}");
+                    }
                 }
             }
         }
@@ -137,6 +151,23 @@ public static class DataFolderGuard
             notes.Add($"Could not check {name}: {ex.Message}");
         }
     }
+
+    /// <summary>
+    /// Moves a link inside the folder into the quarantine folder. Moving a link moves only the link, so where it points is not touched, and
+    /// nothing is deleted. Clarion makes no links of its own, so one found here was made by someone else.
+    /// </summary>
+    private static void SetAsideLink(DirectoryInfo root, FileSystemInfo link, DateTimeOffset now, List<string> notes)
+    {
+        var aside = Path.Combine(root.FullName, QuarantineFolder);
+        Directory.CreateDirectory(aside);
+        var target = Path.Combine(aside, $"{link.Name}.link-{now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..8]}");
+        if (link is DirectoryInfo) Directory.Move(link.FullName, target);
+        else File.Move(link.FullName, target);
+        notes.Add($"{Path.GetRelativePath(root.FullName, link.FullName)} was a link to somewhere else, so it was moved to {target} and is not used.");
+    }
+
+    private static bool IsInQuarantine(DirectoryInfo root, FileSystemInfo entry) =>
+        string.Equals(Path.GetDirectoryName(entry.FullName), Path.Combine(root.FullName, QuarantineFolder), StringComparison.OrdinalIgnoreCase);
 
     private static DirectorySecurity Locked()
     {

@@ -103,10 +103,40 @@ public sealed class UpdateInstallTests : IDisposable
     [Fact]
     public async Task A_download_that_matches_its_digest_is_kept_under_its_real_name()
     {
-        var path = await Downloader(new Files(Payload)).DownloadSetupAsync(Release(Setup(PayloadHash)), null, default);
+        var (path, sha) = await Downloader(new Files(Payload)).DownloadSetupAsync(Release(Setup(PayloadHash)), null, default);
         Assert.Equal(Path.Combine(_dir, "Clarion-1.8.0-setup.exe"), path);
+        Assert.Equal(PayloadHash, sha);
         Assert.Equal(PayloadHash, UpdateInstall.Sha256Of(path));
         Assert.Empty(Directory.EnumerateFiles(_dir, "*.part"));
+    }
+
+    [Fact]
+    public async Task A_setup_program_changed_after_its_check_is_not_started()
+    {
+        var setup = await Downloader(new Files(Payload)).DownloadSetupAsync(Release(Setup(PayloadHash)), null, default);
+        File.WriteAllBytes(setup.Path, [1, 2, 3]);
+        var started = false;
+
+        var ex = Assert.Throws<UpdateCheckException>(() => UpdateInstall.StartIfUnchanged(setup, () => started = true));
+
+        Assert.False(started);
+        Assert.Contains("changed after it was checked", ex.Message);
+    }
+
+    [Fact]
+    public async Task The_setup_program_cannot_be_replaced_while_it_is_being_started()
+    {
+        var setup = await Downloader(new Files(Payload)).DownloadSetupAsync(Release(Setup(PayloadHash)), null, default);
+
+        var started = UpdateInstall.StartIfUnchanged(setup, () =>
+        {
+            Assert.Throws<IOException>(() => File.WriteAllBytes(setup.Path, [1, 2, 3]));
+            Assert.Throws<IOException>(() => File.Delete(setup.Path));
+            return true;
+        });
+
+        Assert.True(started);
+        Assert.Equal(PayloadHash, UpdateInstall.Sha256Of(setup.Path));
     }
 
     [Fact]
@@ -132,7 +162,7 @@ public sealed class UpdateInstallTests : IDisposable
     {
         var checksum = new ReleaseAsset("Clarion-1.8.0-setup.exe.sha256", ChecksumUrl, 91, null);
         var files = new Files(Payload, $"{PayloadHash}  Clarion-1.8.0-setup.exe");
-        var path = await Downloader(files).DownloadSetupAsync(Release(Setup(), checksum), null, default);
+        var (path, _) = await Downloader(files).DownloadSetupAsync(Release(Setup(), checksum), null, default);
         Assert.Equal(PayloadHash, UpdateInstall.Sha256Of(path));
 
         var none = new Files(Payload);

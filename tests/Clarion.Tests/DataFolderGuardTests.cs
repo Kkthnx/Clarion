@@ -194,6 +194,46 @@ public sealed class DataFolderGuardTests : IDisposable
     }
 
     [Fact]
+    public void A_link_inside_the_folder_is_moved_aside_so_nothing_is_written_through_it()
+    {
+        var data = NewFolder();
+        var elsewhere = NewFolder("elsewhere");
+        File.WriteAllText(Path.Combine(elsewhere, "theirs.txt"), "x");
+        var before = Rules(elsewhere).Select(r => (r.IdentityReference.Value, r.FileSystemRights)).ToList();
+        var link = Path.Combine(data, "updates");
+        Junction(link, elsewhere);
+
+        var notes = DataFolderGuard.Secure(data);
+
+        Assert.False(Directory.Exists(link));
+        Assert.Contains(notes, n => n.Contains("updates", StringComparison.Ordinal) && n.Contains("link", StringComparison.Ordinal));
+        Assert.True(File.Exists(Path.Combine(elsewhere, "theirs.txt")));
+        var after = Rules(elsewhere).Select(r => (r.IdentityReference.Value, r.FileSystemRights)).ToList();
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public void A_link_deeper_in_the_folder_is_found_too()
+    {
+        var data = NewFolder();
+        var elsewhere = NewFolder("elsewhere");
+        Directory.CreateDirectory(Path.Combine(data, "a"));
+        var link = Path.Combine(data, "a", "b");
+        Junction(link, elsewhere);
+
+        DataFolderGuard.Secure(data);
+
+        Assert.False(Directory.Exists(link));
+    }
+
+    private static void Junction(string link, string target)
+    {
+        var psi = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        using (var p = Process.Start(psi)!) { p.StandardOutput.ReadToEnd(); p.StandardError.ReadToEnd(); p.WaitForExit(); }
+        Assert.True(new DirectoryInfo(link).Attributes.HasFlag(FileAttributes.ReparsePoint));
+    }
+
+    [Fact]
     public void Only_administrators_system_and_the_running_account_are_believed_as_owners()
     {
         Assert.True(DataFolderGuard.IsTrustedOwner(Administrators));

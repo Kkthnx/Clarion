@@ -13,7 +13,7 @@ public sealed class UpdateDownloader(string appVersion, string folder, HttpMessa
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(10);
 
     /// <summary>The setup program, checked, ready to start. Throws <see cref="UpdateCheckException"/> with a message safe to show.</summary>
-    public async Task<string> DownloadSetupAsync(ReleaseInfo release, IProgress<double>? progress, CancellationToken cancel)
+    public async Task<DownloadedSetup> DownloadSetupAsync(ReleaseInfo release, IProgress<double>? progress, CancellationToken cancel)
     {
         var setup = UpdateInstall.SetupOf(release)
             ?? throw new UpdateCheckException("This release has no setup program .Clarion can install by itself. Open the release page instead.");
@@ -72,7 +72,7 @@ public sealed class UpdateDownloader(string appVersion, string folder, HttpMessa
                 throw new UpdateCheckException("The downloaded setup program does not match the checksum GitHub lists for it, so it was deleted and not started.");
 
             File.Move(part, target, overwrite: true);
-            return target;
+            return new DownloadedSetup(target, expected);
         }
         catch (HttpRequestException)
         {

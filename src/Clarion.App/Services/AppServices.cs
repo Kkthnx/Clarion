@@ -145,7 +145,7 @@ public sealed partial class AppServices : UiObservableObject
     }
 
     /// <summary>Downloads the setup program of the offered release and checks it. Throws <see cref="UpdateCheckException"/> with a sentence to show.</summary>
-    public Task<string> DownloadUpdateAsync(IProgress<double> progress, CancellationToken cancel) =>
+    public Task<DownloadedSetup> DownloadUpdateAsync(IProgress<double> progress, CancellationToken cancel) =>
         UpdateAvailable?.Release is { } release
             ? new UpdateDownloader(Version, UpdateFolder).DownloadSetupAsync(release, progress, cancel)
             : throw new UpdateCheckException("There is no update to download. Check for updates again.");
@@ -154,14 +154,17 @@ public sealed partial class AppServices : UiObservableObject
     /// Starts the checked setup program, which closes .Clarion, replaces it and starts it again. Returns false, and logs why, when it could
     /// not start, and then .Clarion keeps running as it was.
     /// </summary>
-    public static bool StartUpdate(string setupPath)
+    public static bool StartUpdate(DownloadedSetup setup)
     {
         try
         {
-            var info = new ProcessStartInfo(setupPath, UpdateInstall.SetupArguments(UpdateLog)) { UseShellExecute = true, WorkingDirectory = UpdateFolder };
-            using var started = Process.Start(info);
-            Log.Write($"Update started: {Path.GetFileName(setupPath)}. Setup writes its log to {UpdateLog}.");
-            return started is not null;
+            return UpdateInstall.StartIfUnchanged(setup, () =>
+            {
+                var info = new ProcessStartInfo(setup.Path, UpdateInstall.SetupArguments(UpdateLog)) { UseShellExecute = true, WorkingDirectory = UpdateFolder };
+                using var started = Process.Start(info);
+                Log.Write($"Update started: {Path.GetFileName(setup.Path)}. Setup writes its log to {UpdateLog}.");
+                return started is not null;
+            });
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
         {

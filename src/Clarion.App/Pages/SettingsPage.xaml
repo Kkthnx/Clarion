@@ -60,7 +60,7 @@
                 <StackPanel Spacing="10">
                     <TextBlock Text="Updates" FontWeight="SemiBold" Foreground="{ThemeResource ClTextPrimaryBrush}" />
                     <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource ClTextSecondaryBrush}"
-                               Text=".Clarion does not update itself. It can tell you when a newer version is on GitHub, and you decide whether to download it." />
+                               Text=".Clarion can tell you when a newer version is on GitHub. Nothing is downloaded until you choose Update now on What's new, and the portable copy opens the release page instead." />
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button x:Name="CheckUpdateButton" Content="Check for updates now" Click="OnCheckUpdate" />
                         <ProgressRing x:Name="UpdateBusy" Width="18" Height="18" IsActive="False" />
