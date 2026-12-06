@@ -237,7 +237,7 @@ public sealed partial class TweakItem : UiObservableObject, IDetailSource
     }
 
     /// <summary>Registry only tweaks read in milliseconds. Services, apps and features need PowerShell.</summary>
-    public bool ReadsQuickly => Tweak.Apply.All(o => o is SetRegistryValue or DeleteRegistryValue or SetRegistryListEntry);
+    public bool ReadsQuickly => Tweak.Apply.All(o => o is SetRegistryValue or DeleteRegistryValue or SetRegistryListEntry or RemoveRegistryListEntry);
 
     public bool IsApplied => State == TweakState.Applied;
     public bool IsUnavailable => State == TweakState.Unavailable;

@@ -81,6 +81,10 @@ public sealed class TweakEngine(IEnumerable<IOperationHandler> handlers, ChangeJ
         if (state == TweakState.Applied) return TweakResult.Ok();
         if (state == TweakState.Unavailable) return TweakResult.Fail("Not available on this system.");
 
+        // A setting that is still on and partly changed back by Windows is applied again in a new batch, and only the newest batch
+        // counts. Its steps that still hold would record Clarion's own value as the one to put back, so the value from before the
+        // first apply is carried over instead. It is read inside the try, so a history that cannot be read fails the first step cleanly.
+        IReadOnlyList<JournalEntry>? earlier = null;
         var done = new List<JournalEntry>();
         foreach (var op in tweak.Apply)
         {
@@ -90,11 +94,14 @@ public sealed class TweakEngine(IEnumerable<IOperationHandler> handlers, ChangeJ
             JournalEntry? pending = null;
             try
             {
+                earlier ??= journal.OutstandingFor(tweak.Id);
                 var undo = handler.CaptureUndo(op);
+                var original = earlier.FirstOrDefault(e => e.Operation == op)?.Undo ?? undo;
                 // The record is written before the change. If the process dies in between, the history holds a change that may not
                 // have happened, which is harmless to revert. The other order could leave a change that nothing remembers.
+                journal.Append(new JournalEntry(batchId, tweak.Id, JournalAction.Apply, _clock.GetUtcNow(), op, original));
+                // A failure in this run goes back only to how things were just before it, so the rollback uses the value read now.
                 var entry = new JournalEntry(batchId, tweak.Id, JournalAction.Apply, _clock.GetUtcNow(), op, undo);
-                journal.Append(entry);
                 pending = entry;
                 handler.Execute(op);
                 if (!handler.IsSatisfied(op))

@@ -95,6 +95,45 @@ public sealed class RegistryListTests : IDisposable
     }
 
     [Fact]
+    public void Revert_puts_back_only_its_own_entry_and_keeps_ones_written_since()
+    {
+        _reg.Write(Target, new RegistryData(RegistryKind.String, "SwapEffectUpgradeEnable=0;"));
+        var tweak = Make();
+
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        // Windows Settings turns on Auto HDR after the setting was applied.
+        _reg.Write(Target, new RegistryData(RegistryKind.String, Text() + "AutoHDREnable=1;"));
+        Assert.True(_engine.Revert(tweak, Guid.NewGuid()).Success);
+
+        Assert.Equal("SwapEffectUpgradeEnable=0;AutoHDREnable=1;", Text());
+    }
+
+    [Fact]
+    public void Revert_of_an_entry_that_was_not_there_removes_only_that_entry()
+    {
+        _reg.Write(Target, new RegistryData(RegistryKind.String, "VRROptimizeEnable=0;"));
+        var tweak = Make();
+
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        _reg.Write(Target, new RegistryData(RegistryKind.String, Text() + "AutoHDREnable=1;"));
+        Assert.True(_engine.Revert(tweak, Guid.NewGuid()).Success);
+
+        Assert.Equal("VRROptimizeEnable=0;AutoHDREnable=1;", Text());
+    }
+
+    [Fact]
+    public void Revert_of_a_value_it_made_keeps_entries_written_since()
+    {
+        var tweak = Make();
+
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        _reg.Write(Target, new RegistryData(RegistryKind.String, Text() + "AutoHDREnable=1;"));
+        Assert.True(_engine.Revert(tweak, Guid.NewGuid()).Success);
+
+        Assert.Equal("AutoHDREnable=1;", Text());
+    }
+
+    [Fact]
     public void A_value_of_another_kind_is_left_alone()
     {
         _reg.Write(Target, new RegistryData(RegistryKind.DWord, "7"));

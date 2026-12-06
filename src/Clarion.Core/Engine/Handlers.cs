@@ -38,9 +38,11 @@ public sealed class RegistryHandler(IRegistryStore store) : IOperationHandler
         // A value of a kind Clarion cannot read back (a list of strings) is left alone. Writing over it would lose it for good.
         if (prior.Exists && prior.Data is null)
             throw new NotSupportedException($"{(target.Name.Length == 0 ? "(Default)" : target.Name)} holds a kind of value that Clarion cannot put back, so it was left as it is.");
-        return prior.Exists && prior.Data is not null
-            ? new SetRegistryValue(target, prior.Data)
-            : new DeleteRegistryValue(target, prior.DeepestExistingKey);
+        if (!prior.Exists || prior.Data is null) return new DeleteRegistryValue(target, prior.DeepestExistingKey);
+        // A step that owns some bits puts back only those bits, so a change made since to the other bits of the value stays.
+        return op is SetRegistryValue { Mask: { } mask } set && prior.Data.Kind == set.Data.Kind
+            ? new SetRegistryValue(target, prior.Data, mask)
+            : new SetRegistryValue(target, prior.Data);
     }
 
     public void Execute(Operation op)

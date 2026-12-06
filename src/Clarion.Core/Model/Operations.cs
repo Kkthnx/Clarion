@@ -8,6 +8,7 @@ public enum ServiceStartType { Automatic, AutomaticDelayed, Manual, Disabled }
 [JsonDerivedType(typeof(SetRegistryValue), "registry.set")]
 [JsonDerivedType(typeof(DeleteRegistryValue), "registry.delete")]
 [JsonDerivedType(typeof(SetRegistryListEntry), "registry.list-entry")]
+[JsonDerivedType(typeof(RemoveRegistryListEntry), "registry.list-remove")]
 [JsonDerivedType(typeof(SetStartupEnabled), "startup.set")]
 [JsonDerivedType(typeof(SetServiceStartType), "service.start-type")]
 [JsonDerivedType(typeof(SetTaskEnabled), "task.set-enabled")]
@@ -153,4 +154,13 @@ public sealed record ResetNvidiaSetting(uint Id) : Operation
 public sealed record SetRegistryListEntry(RegistryTarget Target, string Key, string Value) : Operation
 {
     public override string Describe() => $"In {Target}, set the entry {Key} to {Value}";
+}
+
+/// <summary>
+/// Takes one entry out of such a list, which is how an entry that was not there before is put back. When the list is left empty the
+/// value is deleted, along with the keys up to PruneTo that were made for it.
+/// </summary>
+public sealed record RemoveRegistryListEntry(RegistryTarget Target, string Key, string? PruneTo = null) : Operation
+{
+    public override string Describe() => $"In {Target}, remove the entry {Key}";
 }

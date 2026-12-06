@@ -29,6 +29,13 @@ public static class RegistryList
         return string.Concat(entries.Where(e => seen.Add(e.Key)).Select(e => $"{e.Key}={e.Value};"));
     }
 
+    /// <summary>The list without the entry, or an empty string when nothing else is left. Every entry ends with a semicolon.</summary>
+    public static string Remove(string? text, string key)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        return string.Concat(Parse(text).Where(e => !e.Key.Equals(key, StringComparison.OrdinalIgnoreCase) && seen.Add(e.Key)).Select(e => $"{e.Key}={e.Value};"));
+    }
+
     public static bool IsPlainName(string key) => key.Length is > 0 and <= 64 && key.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
 
     public static bool IsPlainValue(string value) => value.Length is > 0 and <= 64 && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-');

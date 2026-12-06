@@ -96,6 +96,20 @@ public sealed class RegistryBitsTests : IDisposable
     }
 
     [Fact]
+    public void Revert_puts_back_only_the_owned_bit_and_keeps_what_changed_since()
+    {
+        Set("511");
+        var tweak = Make(Shortcut("506"));
+
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        // The person turns off another accessibility bit after the setting was applied.
+        Set("505");
+        Assert.True(_engine.Revert(tweak, Guid.NewGuid()).Success);
+
+        Assert.Equal("509", _reg.Read(Flags).Data!.Value);
+    }
+
+    [Fact]
     public void The_default_undo_turns_the_bit_back_on_and_keeps_the_rest()
     {
         Set("498");

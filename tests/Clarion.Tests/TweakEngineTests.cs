@@ -173,6 +173,23 @@ public sealed class TweakEngineTests : IDisposable
     }
 
     [Fact]
+    public void Applying_again_after_drift_keeps_the_values_from_before_the_first_apply()
+    {
+        _reg.Write(T("A"), new RegistryData(RegistryKind.DWord, "1"));
+        _reg.Write(T("B"), new RegistryData(RegistryKind.DWord, "1"));
+        var tweak = Make(Dword(T("A"), "0"), Dword(T("B"), "0"));
+
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        // Windows puts one value back, so the setting is partly on and Verify offers to put it back.
+        _reg.Write(T("A"), new RegistryData(RegistryKind.DWord, "1"));
+        Assert.True(_engine.Apply(tweak, Guid.NewGuid()).Success);
+        Assert.True(_engine.Revert(tweak, Guid.NewGuid()).Success);
+
+        Assert.Equal("1", _reg.Read(T("A")).Data!.Value);
+        Assert.Equal("1", _reg.Read(T("B")).Data!.Value);
+    }
+
+    [Fact]
     public void Detect_reports_partial()
     {
         _reg.Write(T("A"), new RegistryData(RegistryKind.DWord, "0"));
