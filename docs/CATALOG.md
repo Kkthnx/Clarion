@@ -2,7 +2,7 @@
 
 This page is written from the catalog by `Clarion.exe --catalog-doc`. Do not edit it by hand. Change the catalog and write the page again.
 
-539 settings. Each one names what it changes, how risky it is, how well the effect is documented, and where that comes from.
+544 settings. Each one names what it changes, how risky it is, how well the effect is documented, and where that comes from.
 
 ## Appearance
 
@@ -787,6 +787,20 @@ Edge tells every site that asks that you do not want to be tracked.
 - **Needs:** administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/configuredonottrack>
 
+#### Do not put an Edge shortcut on the desktop when Edge installs
+
+`edge.install-shortcut-off` · Safe · Look and feel only · Optional: your choice · checked on build 26200
+
+A fresh install of Edge skips the desktop shortcut.
+
+- **What it does:** Applies the Edge Update policy CreateDesktopShortcutDefault, set to 0 so installing Edge makes no desktop shortcut.
+- **Benefit:** No new Edge shortcut on the desktop when Edge or one of its channels is installed.
+- **Risk:** None. Only the shortcut is skipped. Microsoft says the policy has no effect when Edge is already installed.
+- **Changes:**
+  - `Set HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate\CreateDesktopShortcutDefault to 0 (DWord)`
+- **Needs:** administrator rights, applies to every account
+- **Sources:** <https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies>
+
 #### Hide Microsoft Rewards in Edge
 
 `edge.rewards-off` · Low · Documented by the vendor · Only if it fits you · checked on build 26200
@@ -1092,7 +1106,7 @@ Stop Windows from launching Microsoft 365 Copilot setup guidance when you sign i
 - **Risk:** None. Copilot itself and any license are not touched.
 - **Changes:**
   - `Set HKLM\Software\Policies\Microsoft\Windows\CloudContent\DisableCopilotPinScreen to 1 (DWord)`
-- **Needs:** Windows build 22000 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Windows build 22000 or later; Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience>
 
 #### No Spotlight or tips on the lock screen
@@ -1120,7 +1134,7 @@ Stop the Share window from suggesting apps to install.
 - **Risk:** None.
 - **Changes:**
   - `Set HKLM\Software\Policies\Microsoft\Windows\ShareSheet\DisableShareAppPromotions to 1 (DWord)`
-- **Needs:** Windows build 26100 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Windows build 26100 or later; Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sharing>
 
 #### No third party suggestions in Spotlight
@@ -1239,7 +1253,7 @@ Make Windows show its plain default content where it would pull cloud content.
 - **Risk:** None. The surfaces still work and show their standard content.
 - **Changes:**
   - `Set HKLM\Software\Policies\Microsoft\Windows\CloudContent\DisableCloudOptimizedContent to 1 (DWord)`
-- **Needs:** Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience>
 
 #### Turn off feature advertisement notifications
@@ -1266,7 +1280,7 @@ Stop Windows from launching its Get Started guidance by itself.
 - **Risk:** None.
 - **Changes:**
   - `Set HKLM\Software\Policies\Microsoft\Windows\CloudContent\DisableGetStarted to 1 (DWord)`
-- **Needs:** Windows build 22000 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Windows build 26100 or later; Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience>
 
 ## Explorer
@@ -5493,6 +5507,21 @@ The Windows default. Speed follows what you are doing.
 - **Needs:** administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options>
 
+#### Do not keep the network on during modern standby
+
+`power.standby-network-off` · Low · Helps in some cases · Only if it fits you · checked on build 26200
+
+Windows no longer promises network connectivity while the PC sleeps in modern standby.
+
+- **What it does:** Sets the two policies Allow network connectivity during connected-standby, plugged in and on battery, to disabled.
+- **Benefit:** Less network activity while the PC is asleep, which is when Windows could otherwise fetch mail and updates in the background.
+- **Risk:** Low. Mail, calls and other updates may not arrive while the PC is asleep. They catch up when it wakes.
+- **Changes:**
+  - `Set HKLM\Software\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9\ACSettingIndex to 0 (DWord)`
+  - `Set HKLM\Software\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9\DCSettingIndex to 0 (DWord)`
+- **Needs:** Windows build 22000 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power>
+
 #### High performance power plan
 
 `power.plan-high-performance` · Low · Helps in some cases · Only if it fits you · checked on build 26200
@@ -6145,6 +6174,23 @@ Force the location service off for every app and account.
 - **Needs:** Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system>
 
+### Background services
+
+#### Stop offline maps downloading in the background
+
+`maps.background-downloads-off` · Low · Documented by the vendor · Optional: your choice · checked on build 26200
+
+Windows no longer updates offline map data by itself or contacts the map service from the Offline maps page.
+
+- **What it does:** Sets two Maps policies. Turn off Automatic Download and Update of Map Data, and Turn off unsolicited network traffic on the Offline Maps settings page.
+- **Benefit:** No map data is downloaded in the background, and opening the Offline maps page in Settings does not reach out to the network on its own.
+- **Risk:** Low. Offline maps you already downloaded are not updated automatically. You can still download maps by hand.
+- **Changes:**
+  - `Set HKLM\Software\Policies\Microsoft\Windows\Maps\AutoDownloadAndUpdateMapData to 0 (DWord)`
+  - `Set HKLM\Software\Policies\Microsoft\Windows\Maps\AllowUntriggeredNetworkTrafficOnSettingsPage to 0 (DWord)`
+- **Needs:** Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-maps>, <https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
 ### Copilot and Recall
 
 #### Keep Windows agent connectors off
@@ -6158,7 +6204,7 @@ Stop AI agents from reaching Windows tools and files through agent connectors.
 - **Risk:** Low. Only AI agent features that depend on connectors are affected, and they are experimental.
 - **Changes:**
   - `Set HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\ConfigureAgentConnectors to 2 (DWord)`
-- **Needs:** Windows build 26100 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Windows build 26100 or later; Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai>
 
 #### Make Recall unavailable
@@ -6258,7 +6304,7 @@ Keep the natural language AI search in Settings turned off.
 - **Risk:** None. Searching Settings by name keeps working.
 - **Changes:**
   - `Set HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\DisableSettingsAgent to 1 (DWord)`
-- **Needs:** Windows build 26100 or later; Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
+- **Needs:** Windows build 26100 or later; Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai>
 
 ### Diagnostics
@@ -7296,6 +7342,20 @@ Stop Windows from saving your open apps and starting them again after a restart.
 - **Changes:**
   - `Set HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon\RestartApps to 0 (DWord)`
 
+#### Keep backup copies of the registry
+
+`registry.periodic-backup-on` · Low · Documented by the vendor · Optional: your choice · checked on build 26200
+
+Bring back the automatic registry backup that Windows stopped making in version 1803.
+
+- **What it does:** Sets EnablePeriodicBackup, the value Microsoft documents for this. After a restart Windows copies the registry hives to the RegBack folder and creates a scheduled task that keeps the copies current.
+- **Benefit:** A recent copy of the registry exists in C:\Windows\System32\config\RegBack, which can help recover a PC that no longer starts.
+- **Risk:** Low. The copies take some disk space. Microsoft says it stopped the backup to save that space, and it recommends a restore point for recovery.
+- **Changes:**
+  - `Set HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager\EnablePeriodicBackup to 1 (DWord)`
+- **Needs:** administrator rights, applies to every account; a restart
+- **Sources:** <https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/system-registry-no-backed-up-regback-folder>
+
 #### Show detailed startup and shutdown messages
 
 `system.verbose-status` · Safe · Look and feel only · Optional: your choice · checked on build 26200
@@ -7375,6 +7435,19 @@ Stop Windows from cleaning files by itself when the disk runs low.
   - `Set HKLM\Software\Policies\Microsoft\Windows\StorageSense\AllowStorageSenseGlobal to 0 (DWord)`
 - **Needs:** Professional, ProfessionalWorkstation, ProfessionalEducation, Enterprise, Education, IoTEnterprise; administrator rights, applies to every account
 - **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage>
+
+#### Turn off pop-up notifications from apps
+
+`notifications.app-toasts-off` · Medium · Documented by the vendor · Only if it fits you · checked on build 26200
+
+Apps can no longer show notification pop-ups for your account.
+
+- **What it does:** Sets the policy Turn off toast notifications for your account. Microsoft says apps cannot raise toast notifications while it is on.
+- **Benefit:** No app notification pops up over a game, a video or your work.
+- **Risk:** Medium. You miss every app notification pop-up, including messages and reminders, until you revert it. Taskbar balloon tips and Windows system features are not affected.
+- **Changes:**
+  - `Set HKCU\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications\NoToastApplicationNotification to 1 (DWord)`
+- **Sources:** <https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wpn>
 
 #### Turn off the Inventory Collector
 

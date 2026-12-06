@@ -4,7 +4,7 @@
     "title": "The disk fills up and nothing cleans itself, or files in Downloads and the Recycle Bin are no longer removed",
     "tip": "With Storage Sense off, Windows never clears temporary files, the Recycle Bin or old Downloads files on its own. Run Clean up when space runs low, or revert the setting to let Windows do it.",
     "topics": [],
-    "tweakIds": ["system.storage-sense-off"]
+    "tweakIds": ["system.storage-sense-off", "registry.periodic-backup-on"]
   },
   {
     "id": "maker-app-missing",
@@ -39,7 +39,7 @@
     "title": "Notifications stopped showing, or apps do not run in the background",
     "tip": "Notification and background app permissions are machine wide or per account. An app that cannot run in the background cannot notify you either.",
     "topics": [],
-    "tweakIds": ["perm.user-notifications", "perm.all-notifications", "perm.user-background-apps", "perm.all-background-apps", "lock.app-notifications-off"]
+    "tweakIds": ["perm.user-notifications", "perm.all-notifications", "perm.user-background-apps", "perm.all-background-apps", "lock.app-notifications-off", "notifications.app-toasts-off"]
   },
   {
     "id": "camera-mic",
@@ -88,7 +88,7 @@
     "title": "The PC sleeps, wakes or starts up differently, or battery life changed",
     "tip": "Power plans, hibernation and fast startup change how the PC sleeps and boots. Reverting the newest one shows whether it is the cause.",
     "topics": ["Power"],
-    "tweakIds": ["system.fast-startup-off", "updates.no-wake-for-updates"]
+    "tweakIds": ["system.fast-startup-off", "updates.no-wake-for-updates", "power.standby-network-off"]
   },
   {
     "id": "updates-behave",

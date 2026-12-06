@@ -45,7 +45,7 @@
     "recommendation": "Optional",
     "advice": "Suggested if you prefer a plain Settings search. It only matters on builds that have the agentic search.",
     "facts": [
-      "Microsoft's policy file lists Pro, Enterprise and Education, and reports differ on whether Pro honors it",
+      "Microsoft's policy page lists it for Enterprise and Education on Windows Insider Preview builds, and not for Pro",
       "Nothing breaks if an edition ignores it",
       "Enforced by a machine policy, so it applies to every account",
       "Revert removes the policy value"
@@ -53,7 +53,7 @@
     "scope": "Machine",
     "requires": {
       "minBuild": 26100,
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableSettingsAgent" }, "data": { "kind": "DWord", "value": "1" } }
@@ -78,13 +78,13 @@
     "facts": [
       "Microsoft lists the choices as User is in control, Force Enable and Force Disable",
       "Enforced by a machine policy, so it applies to every account",
-      "Honored on Pro, Enterprise and Education",
+      "Microsoft lists it for Enterprise and Education on Windows Insider Preview builds, and not for Pro",
       "Revert removes the policy value"
     ],
     "scope": "Machine",
     "requires": {
       "minBuild": 26100,
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "ConfigureAgentConnectors" }, "data": { "kind": "DWord", "value": "2" } }
@@ -140,13 +140,13 @@
     "facts": [
       "Windows 11 24H2 and later",
       "Enforced by a machine policy, so it applies to every account",
-      "Honored on Pro, Enterprise and Education",
+      "Microsoft lists this policy for Enterprise and Education, and not for Pro",
       "Revert removes the policy value"
     ],
     "scope": "Machine",
     "requires": {
       "minBuild": 26100,
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "Software\\Policies\\Microsoft\\Windows\\ShareSheet", "name": "DisableShareAppPromotions" }, "data": { "kind": "DWord", "value": "1" } }
@@ -169,15 +169,15 @@
     "recommendation": "Recommended",
     "advice": "Suggested for everyone who does not want a Copilot prompt at sign-in.",
     "facts": [
-      "Microsoft does not say which editions honor it, and the other Cloud Content policies are honored on Enterprise and Education only",
+      "Microsoft lists this policy for Enterprise and Education, and not for Pro",
       "Enforced by a machine policy, so it applies to every account",
-      "Windows 11 only",
+      "Microsoft lists it for Windows Insider Preview builds only",
       "Revert removes the policy value"
     ],
     "scope": "Machine",
     "requires": {
       "minBuild": 22000,
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableCopilotPinScreen" }, "data": { "kind": "DWord", "value": "1" } }
@@ -727,12 +727,12 @@
     "advice": "Suggested for everyone. You lose nothing you need.",
     "facts": [
       "Enforced by a machine policy, so it applies to every account",
-      "Microsoft does not say which editions honor it, and the other Cloud Content policies are honored on Enterprise and Education only",
+      "Microsoft lists this policy for Enterprise and Education, and not for Pro",
       "Revert removes the policy value"
     ],
     "scope": "Machine",
     "requires": {
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableCloudOptimizedContent" }, "data": { "kind": "DWord", "value": "1" } }
@@ -755,15 +755,15 @@
     "recommendation": "Recommended",
     "advice": "Suggested for everyone who does not want the guided tour.",
     "facts": [
-      "Windows 11 only",
+      "Needs Windows 11 24H2 with update KB5089573 (build 26100.8524) or later",
       "Enforced by a machine policy, so it applies to every account",
-      "Microsoft does not say which editions honor it, and the other Cloud Content policies are honored on Enterprise and Education only",
+      "Microsoft lists this policy for Enterprise and Education, and not for Pro",
       "Revert removes the policy value"
     ],
     "scope": "Machine",
     "requires": {
-      "minBuild": 22000,
-      "editions": [ "Professional", "ProfessionalWorkstation", "ProfessionalEducation", "Enterprise", "Education", "IoTEnterprise" ]
+      "minBuild": 26100,
+      "editions": [ "Enterprise", "Education", "IoTEnterprise" ]
     },
     "apply": [
       { "type": "registry.set", "target": { "hive": "LocalMachine", "path": "Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableGetStarted" }, "data": { "kind": "DWord", "value": "1" } }

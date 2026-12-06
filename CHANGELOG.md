@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+New
+- Stop offline maps downloading in the background, and Do not keep the network on during modern standby. Both are Microsoft policies checked against the policy files that ship with Windows.
+- Turn off pop-up notifications from apps, for one account. Its risk text says messages and reminders stop popping up too, and points to Do not disturb for quiet that only lasts a while.
+- Keep backup copies of the registry, the value Microsoft documents to bring back the RegBack copies Windows stopped making in version 1803. A restart finishes it.
+- Do not put an Edge shortcut on the desktop when Edge installs. Microsoft says it does nothing for an Edge that is already installed, and the text says so.
+
+Safer
+- Applying a setting again after Windows changed part of it back kept .Clarion's own values as the ones to put back, so a later Revert could not restore what was there first. The values from before the first apply are now carried over.
+- Revert of a step that owns only some bits of a value, such as the Sticky Keys, Filter Keys and Toggle Keys shortcuts, puts back only those bits, so changes made since to the other bits stay. A graphics setting that is one entry in the DirectX list now puts back only that entry, so Auto HDR or variable refresh rate entries written later by Windows Settings stay.
+- A link inside the data folder is moved to its quarantine folder when .Clarion starts with administrator rights. Before, only a data folder that was itself a link was caught, so a link made before the folder was locked could send the update download somewhere else.
+- The setup program of an update is checked against its SHA-256 again just before it starts, while it is held open so it cannot be changed or replaced until it has started.
+- Six policy settings are now offered only on Enterprise and Education, as Microsoft's policy pages list them: cloud optimized content, Get Started, Share window promotions, the Copilot sign-in prompt, agent connectors and the Settings agentic search. Microsoft marks Pro as not supported for each, and lists the last three for Insider Preview builds only.
+- Built on Windows App SDK 2.7.0. Microsoft lists the end of servicing of 1.8, which .Clarion used before, as 24 September 2026.
+
+Fixed
+- Leaving About from the menu while an update was downloading did not stop the download, so the program could close for the update after the person had moved on.
+- Settings said .Clarion does not update itself, which stopped being true in 1.8.0.
+
 ## 1.8.0
 
 Update from inside the app, a Gaming page, a calmer look with check boxes and a shorter menu, .NET 10, and cleaner upgrades.
