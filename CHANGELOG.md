@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.9.0
+
+Five new settings, safer reverts and updates, Enterprise-only policies hidden on Pro, and Windows App SDK 2.7.0.
 
 New
 - Stop offline maps downloading in the background, and Do not keep the network on during modern standby. Both are Microsoft policies checked against the policy files that ship with Windows.
